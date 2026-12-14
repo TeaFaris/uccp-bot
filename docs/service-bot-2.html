@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Bot 2.0 — разбор и решения</title>
+<meta name="claude:search" content="Рабочая страница по доработке Telegram-бота заявок для сетей общепита: сверка предложенного документа Service Bot 2.0 с тем, что уже реализовано в боте, список реальных пробелов, спорные пункты и форма выбора решений по процессу создания заявки. Человек читает разбор, отмечает варианты по пяти вопросам и копирует готовый ответ. Похоже на внутренний аналитический документ или бриф на доработку продукта.">
+<style>
+:root{
+  --bg:#faf9f7; --fg:#1b1a17; --muted:#6b6862; --line:#e3dfd8;
+  --card:#ffffff; --accent:#8a5a2b; --accent-soft:#f3ece3;
+  --ok:#2f6b4f; --ok-soft:#eaf3ee; --gap:#9a3b2f; --gap-soft:#f8ebe8;
+  --warn:#8a6d1f; --warn-soft:#f7f1dd;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#171614; --fg:#edeae4; --muted:#9b968d; --line:#302e2a;
+    --card:#1f1e1b; --accent:#d4a373; --accent-soft:#2a241d;
+    --ok:#7fc0a0; --ok-soft:#1c2721; --gap:#e0897a; --gap-soft:#2c1f1d;
+    --warn:#d8bd6e; --warn-soft:#2a2519;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:48px 24px 96px}
+header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:40px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-size:33px;line-height:1.2;margin:0 0 12px;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;font-size:16px}
+h2{font-size:22px;margin:52px 0 6px;font-weight:620;letter-spacing:-.01em}
+h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:10px;font-weight:500}
+.lede{color:var(--muted);margin:0 0 20px}
+h3{font-size:16px;margin:28px 0 8px;font-weight:620}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin:0 0 7px}
+strong{font-weight:620}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:0 0 20px}
+.n{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.n b{display:block;font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.n span{display:block;font-size:13px;color:var(--muted);margin-top:5px}
+.n.bad b{color:var(--gap)}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);padding:0 10px 9px 0;border-bottom:1px solid var(--line)}
+td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child,th:last-child{padding-right:0;width:150px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tag.y{background:var(--ok-soft);color:var(--ok)}
+.tag.n{background:var(--gap-soft);color:var(--gap)}
+.tag.p{background:var(--warn-soft);color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:0 0 16px}
+.card.accent{border-left:3px solid var(--accent)}
+.card h3{margin-top:0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:0 0 14px}
+.q .qt{font-weight:620;margin:0 0 4px}
+.q .qn{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:8px;font-weight:500}
+.q .qh{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.opts{display:flex;flex-direction:column;gap:8px}
+label.opt{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:background .12s,border-color .12s}
+label.opt:hover{background:var(--accent-soft)}
+label.opt input{margin:3px 0 0;accent-color:var(--accent);flex:0 0 auto}
+label.opt .ot{font-size:15px}
+label.opt .oh{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+label.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.rec{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;margin-left:7px;vertical-align:1px}
+.free{margin-top:10px}
+.free input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:15px}
+.free label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:24px 0 0}
+button{font:inherit;font-weight:600;font-size:15px;padding:11px 20px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:active{transform:translateY(1px)}
+#out{display:none;margin-top:18px}
+#out.on{display:block}
+pre{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;white-space:pre-wrap;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0 0 12px;overflow-wrap:break-word}
+.hint{color:var(--muted);font-size:14px;margin:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 42px;margin:0;border-left:1px solid var(--line);margin-left:13px}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:-13px;top:0;width:26px;height:26px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:14.5px}
+footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:600px){
+  .wrap{padding:32px 18px 72px}
+  h1{font-size:27px}
+  td:last-child,th:last-child{width:auto}
+  table{font-size:14.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="kicker">Hotdogger · Moose Café · УЦЦП</p>
+  <h1>Service Bot 2.0 — что уже есть, что нужно, и с чего начинать</h1>
+  <p class="sub">Разбор присланного документа по пунктам со сверкой по коду, плюс пять решений, которые нужны от вас, чтобы сократить создание заявки с семи экранов до трёх.</p>
+</header>
+
+<h2><span class="num">1</span>Откуда мы стартуем</h2>
+<p class="lede">Цифры по доступной базе — 24 заявки. Это не вся работа: основная база живёт на сервере, здесь только то, что я могу посчитать сам.</p>
+<div class="nums">
+  <div class="n"><b>24</b><span>заявки всего</span></div>
+  <div class="n bad"><b>2</b><span>доведены до закрытия</span></div>
+  <div class="n bad"><b>5</b><span>мастер не принял</span></div>
+  <div class="n bad"><b>6</b><span>без исполнителя</span></div>
+</div>
+<p>Главный вывод из этих цифр: заявки не теряются — они <strong>застревают</strong>. Пять штук висят в статусе «новая», то есть уведомление ушло, а кнопку никто не нажал. Шесть не получили исполнителя вовсе. Это та точка, по которой надо бить в первую очередь, и она не про красоту интерфейса.</p>
+
+<h2><span class="num">2</span>Сверка документа с кодом</h2>
+<p class="lede">Значительная часть предложенного уже работает. Прежде чем закладывать это в ТЗ, стоит знать, что переделывать не нужно.</p>
+<table>
+  <thead><tr><th>Пункт документа</th><th>Состояние</th></tr></thead>
+  <tbody>
+    <tr><td><strong>§3 Цепочка заявки</strong><br><span class="qh">Проблема → заявка → исполнитель → срок → работа → фото → стоимость → подтверждение → закрытие</span></td><td><span class="tag y">Реализовано</span></td></tr>
+    <tr><td><strong>§4 Динамические кнопки в уведомлениях</strong><br><span class="qh">Набор кнопок меняется по статусу: «Принять» → «Начать работу» → «Работа выполнена»</span></td><td><span class="tag y">Реализовано</span></td></tr>
+    <tr><td><strong>§6 Дашборд руководителя</strong><br><span class="qh">Сводка, все заявки с фильтрами, мастера и эффективность, расходы, роли</span></td><td><span class="tag y">Реализовано</span></td></tr>
+    <tr><td><strong>§5 Напоминания</strong><br><span class="qh">Из девяти сценариев работают четыре</span></td><td><span class="tag p">Половина</span></td></tr>
+    <tr><td><strong>§6 Раздел «Оборудование»</strong><br><span class="qh">Таблица в базе создана, но не используется</span></td><td><span class="tag n">Нет</span></td></tr>
+    <tr><td><strong>§2 Telegram Mini App</strong><br><span class="qh">Отдельный интерфейс мастера внутри Telegram</span></td><td><span class="tag n">Нет</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Напоминания — детально</h3>
+<table>
+  <thead><tr><th>Сценарий</th><th>Сейчас</th></tr></thead>
+  <tbody>
+    <tr><td>Новая заявка → мастеру</td><td><span class="tag y">Есть, с кнопками</span></td></tr>
+    <tr><td>Приближается срок — за 3 часа</td><td><span class="tag y">Есть</span></td></tr>
+    <tr><td>Срок истёк → мастеру, инициатору, админу</td><td><span class="tag y">Есть</span></td></tr>
+    <tr><td>Работа выполнена → запрос подтверждения</td><td><span class="tag y">Есть, с кнопками</span></td></tr>
+    <tr><td>Не принял заявку за 30 минут → повтор</td><td><span class="tag n">Нет</span></td></tr>
+    <tr><td>Не принят за 2 часа → руководителю</td><td><span class="tag n">Нет</span></td></tr>
+    <tr><td>Управляющий не подтвердил работу</td><td><span class="tag p">Только в общей сводке</span></td></tr>
+    <tr><td>Стоимость не согласована</td><td><span class="tag p">Только в общей сводке</span></td></tr>
+    <tr><td>Настройка интервалов из панели</td><td><span class="tag n">Только в файле настроек</span></td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">3</span>Реальные пробелы</h2>
+<div class="card accent">
+  <h3>Кнопки в напоминаниях</h3>
+  <p>Вот настоящая дыра. Карточка заявки кнопки имеет, а ежедневное напоминание — голый текст. Мастер читает «у вас 5 незакрытых» и должен идти искать каждую вручную. Добавить кнопки прямо в напоминание — <strong>примерно день работы</strong>, и это бьёт ровно туда, где всё стоит.</p>
+</div>
+<div class="card accent">
+  <h3>Эскалация 30 минут / 2 часа</h3>
+  <p>Сейчас непринятая заявка живёт тихо до самого срока. Пять заявок в статусе «новая» — прямое следствие. Эскалация по таймеру — самое дешёвое лекарство: <strong>2–3 дня работы</strong>.</p>
+</div>
+<div class="card accent">
+  <h3>Стоимость без потолка</h3>
+  <p>В базе есть заявка со стоимостью <strong>1 000 200 сомони</strong> — очевидная опечатка, которая искажает всю финансовую отчётность. Нужна проверка при вводе: сумма выше порога требует подтверждения, а не просто сохраняется.</p>
+</div>
+
+<h2><span class="num">4</span>Где я не согласен</h2>
+<div class="card">
+  <h3>Mini App — не первым этапом</h3>
+  <p>Интерфейс в §2 хороший, но проблема не в том, что мастеру неудобно смотреть заявки. Проблема в том, что он <strong>не нажимает кнопки вообще</strong> — ни в боте, ни где-либо ещё. Отдельное приложение эту привычку не создаст, а стоит недели работы.</p>
+  <p>Предлагаю: сначала кнопки в напоминаниях и эскалация, две недели наблюдаем долю закрытых. Если вырастет — Mini App не нужен. Если нет — делаем, уже зная, где именно люди отваливаются.</p>
+</div>
+<div class="card">
+  <h3>Стоимость при принятии заявки</h3>
+  <p>Для «не работает холодильник» это тормоз: мастер не знает цену, пока не разберёт. Предлагаю порог — до определённой суммы указывает при завершении, как сейчас; выше — обязательная предварительная оценка и согласование до начала работ. Цифру порога назовите вы, в вопросе 6 ниже.</p>
+</div>
+
+<h2><span class="num">5</span>Решения по созданию заявки</h2>
+<p class="lede">Сейчас семь экранов: бренд → точка → категория → описание → фото → приоритет → срок. Чтобы свести к трём, нужны ваши ответы. Рекомендуемый вариант помечен и выбран заранее — меняйте там, где не согласны.</p>
+
+<form id="f">
+
+<div class="q">
+  <p class="qt"><span class="qn">1</span>Торговая точка</p>
+  <p class="qh">Откуда бот берёт точку при создании заявки.</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q1" value="Подставлять из профиля, кнопка «другая точка» для тех, кто обслуживает несколько" checked><span class="ot">Подставлять из профиля<span class="rec">рекомендую</span><span class="oh">Плюс кнопка «другая точка» для тех, у кого их несколько. Минус один экран.</span></span></label>
+    <label class="opt"><input type="radio" name="q1" value="Спрашивать всегда, как сейчас"><span class="ot">Спрашивать всегда<span class="oh">Как сейчас. Надёжнее, но экран остаётся.</span></span></label>
+  </div>
+  <div class="free"><label>Сколько человек работают больше чем на одной точке?</label><input name="q1f" placeholder="например: трое — управляющие цехов"></div>
+</div>
+
+<div class="q">
+  <p class="qt"><span class="qn">2</span>Категория</p>
+  <p class="qh">Категория нужна для автоназначения мастера: без неё заявка идёт администратору вручную.</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q2" value="Оставить обязательной, кнопками на одном экране с описанием" checked><span class="ot">Оставить обязательной<span class="rec">рекомендую</span><span class="oh">Кнопками на одном экране с описанием — отдельного шага нет, автоназначение работает.</span></span></label>
+    <label class="opt"><input type="radio" name="q2" value="Сделать необязательной: без категории заявка идёт администратору"><span class="ot">Сделать необязательной<span class="oh">Быстрее для человека, но администратор разбирает вручную.</span></span></label>
+    <label class="opt"><input type="radio" name="q2" value="Определять по ключевым словам в описании, с возможностью поправить"><span class="ot">Угадывать по описанию<span class="oh">По ключевым словам, с возможностью поправить. Сложнее и иногда ошибается.</span></span></label>
+  </div>
+</div>
+
+<div class="q">
+  <p class="qt"><span class="qn">3</span>Фото</p>
+  <p class="qh">Фото ускоряет работу мастера, но обязательное требование тормозит подачу.</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q3" value="Необязательно везде, с подсказкой «фото ускорит ремонт»" checked><span class="ot">Необязательно везде<span class="rec">рекомендую</span><span class="oh">С подсказкой «фото ускорит ремонт». Мастер может запросить позже.</span></span></label>
+    <label class="opt"><input type="radio" name="q3" value="Обязательно для части категорий (оборудование, помещение)"><span class="ot">Обязательно для части категорий<span class="oh">Оборудование и помещение — да, инвентарь и задачи — нет.</span></span></label>
+    <label class="opt"><input type="radio" name="q3" value="Обязательно всегда"><span class="ot">Обязательно всегда<span class="oh">Максимум информации, минимум поданных заявок.</span></span></label>
+  </div>
+</div>
+
+<div class="q">
+  <p class="qt"><span class="qn">4</span>Приоритет</p>
+  <p class="qh">Срочность и так видна по сроку, который ставит заявитель.</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q4" value="Убрать с экрана, ставить «обычный» по умолчанию; «срочно» задаётся сроком" checked><span class="ot">Убрать с экрана<span class="rec">рекомендую</span><span class="oh">По умолчанию «обычный», срочность выражается сроком «сегодня».</span></span></label>
+    <label class="opt"><input type="radio" name="q4" value="Оставить, но только две кнопки: обычная и срочная"><span class="ot">Оставить две кнопки<span class="oh">Обычная и срочная, без промежуточных уровней.</span></span></label>
+    <label class="opt"><input type="radio" name="q4" value="Оставить как сейчас, все уровни"><span class="ot">Оставить как сейчас<span class="oh">Все уровни приоритета.</span></span></label>
+  </div>
+</div>
+
+<div class="q">
+  <p class="qt"><span class="qn">5</span>Срок</p>
+  <p class="qh">Календарь — самый медленный элемент во всей цепочке.</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q5" value="Три кнопки: сегодня / завтра / на этой неделе, плюс «указать дату»" checked><span class="ot">Три кнопки + «указать дату»<span class="rec">рекомендую</span><span class="oh">Сегодня / завтра / на этой неделе. Календарь остаётся для редких случаев.</span></span></label>
+    <label class="opt"><input type="radio" name="q5" value="Срок назначает мастер или администратор, заявитель его не ставит"><span class="ot">Срок ставит мастер<span class="oh">Заявитель вообще не выбирает — срок приходит на согласование.</span></span></label>
+    <label class="opt"><input type="radio" name="q5" value="Оставить календарь"><span class="ot">Оставить календарь<span class="oh">Как сейчас.</span></span></label>
+  </div>
+</div>
+
+<div class="q">
+  <p class="qt"><span class="qn">6</span>Порог предварительного согласования стоимости</p>
+  <p class="qh">Выше этой суммы мастер обязан оценить расходы до начала работ и получить согласование.</p>
+  <div class="free"><label>Сумма в сомони</label><input name="q6f" placeholder="например: 500"></div>
+</div>
+
+<div class="q">
+  <p class="qt"><span class="qn">7</span>С чего начинаем работу</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q7" value="Сначала кнопки в напоминаниях + эскалация + сокращение создания заявки; Mini App решаем после замера" checked><span class="ot">Кнопки, эскалация, короткая заявка<span class="rec">рекомендую</span><span class="oh">Около недели. Потом две недели замера, и только затем решение по Mini App.</span></span></label>
+    <label class="opt"><input type="radio" name="q7" value="Сразу Mini App вместе с остальным"><span class="ot">Сразу Mini App<span class="oh">Дольше и дороже, результат непредсказуем.</span></span></label>
+    <label class="opt"><input type="radio" name="q7" value="Только эскалация и напоминания, создание заявки пока не трогаем"><span class="ot">Только эскалация и напоминания<span class="oh">Минимальное вмешательство, создание заявки оставляем как есть.</span></span></label>
+  </div>
+</div>
+
+<div class="actions">
+  <button type="button" id="go">Собрать ответ</button>
+  <button type="button" class="ghost" id="copy">Скопировать</button>
+</div>
+<div id="out">
+  <pre id="txt"></pre>
+  <p class="hint">Скопируйте этот текст и отправьте мне в чат — опишу процесс создания заявки целиком под эти решения.</p>
+</div>
+</form>
+
+<h2><span class="num">6</span>Что будет дальше</h2>
+<ol class="steps">
+  <li><b>Создание заявки</b><span>Ваши ответы выше → подробное описание: что видит человек, что происходит в системе, какие уведомления уходят.</span></li>
+  <li><b>Назначение исполнителя</b><span>Автоназначение по категории, что делать при отсутствии мастера, кто разбирает ручные случаи.</span></li>
+  <li><b>Выполнение и фото</b><span>Что мастер обязан приложить, что — по желанию, когда заявка считается выполненной.</span></li>
+  <li><b>Стоимость и согласование</b><span>Порог, кто согласует, что происходит при отказе.</span></li>
+  <li><b>Подтверждение и закрытие</b><span>Кто подтверждает, что при молчании, когда подключается администратор.</span></li>
+  <li><b>Единое ТЗ</b><span>Собираем всё в один документ на доработку Service Bot 2.0 — с оценкой по этапам.</span></li>
+</ol>
+
+<footer>
+  <p>Отдельно: для оценки предложений по ноябрьским данным нужна база с сервера — через «Отчёты → Месяц → Скачать Excel» в боте либо копией файла базы. Локально у меня только сентябрьская выборка.</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  var L={q1:"Точка",q2:"Категория",q3:"Фото",q4:"Приоритет",q5:"Срок",q7:"Порядок работ"};
+  var go=document.getElementById("go"),copy=document.getElementById("copy"),
+      out=document.getElementById("out"),txt=document.getElementById("txt"),f=document.getElementById("f");
+
+  function build(){
+    var lines=["Решения по созданию заявки — Service Bot 2.0",""];
+    Object.keys(L).forEach(function(k){
+      var el=f.querySelector("input[name="+k+"]:checked");
+      if(el) lines.push(L[k]+": "+el.value);
+    });
+    var multi=f.elements["q1f"].value.trim();
+    if(multi) lines.push("Работают на нескольких точках: "+multi);
+    var th=f.elements["q6f"].value.trim();
+    lines.push("Порог предварительного согласования стоимости: "+(th?th+" сомони":"не указан"));
+    return lines.join("\n");
+  }
+  function show(){ txt.textContent=build(); out.classList.add("on"); }
+  go.addEventListener("click",show);
+  copy.addEventListener("click",function(){
+    show();
+    try{
+      navigator.clipboard.writeText(build()).then(function(){
+        copy.textContent="Скопировано";
+        setTimeout(function(){copy.textContent="Скопировать";},1600);
+      },function(){ copy.textContent="Выделите текст ниже"; });
+    }catch(e){ copy.textContent="Выделите текст ниже"; }
+  });
+})();
+</script>
+</body>
+</html>
